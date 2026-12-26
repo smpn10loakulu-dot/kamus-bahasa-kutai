@@ -469,7 +469,16 @@
 fetch('https://kamus-bahas-kutai-default-rtdb.asia-southeast1.firebasedatabase.app/.json')
   .then(res => res.json())
   .then(data => {
-    dataKamusGlobal = data || {};
+    // Jika data dibungkus folder "kosakata", otomatis masuk ke dalamnya
+    if (data && data.kosakata) {
+      dataKamusGlobal = data.kosakata;
+    } else if (data && data.error) {
+      console.error('Error dari Firebase:', data.error);
+      dataKamusGlobal = {};
+    } else {
+      dataKamusGlobal = data || {};
+    }
+
     const total = Object.keys(dataKamusGlobal).length;
     document.getElementById('total-kata-count').innerText = total.toLocaleString('id-ID');
     cariKata(true);
