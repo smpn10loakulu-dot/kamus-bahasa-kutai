@@ -671,12 +671,30 @@ fetch('https://kamus-bahas-kutai-default-rtdb.asia-southeast1.firebasedatabase.a
       tutupModal('modal-massal');
     }
 
-    function hapusKata(id) {
-      if (confirm("Yakin ingin menghapus kata ini?")) {
-        dbRef.child(id).remove();
-      }
-    }
+   function hapusKata(id) {
+  if (confirm("Yakin ingin menghapus kata ini?")) {
+    // Sesuaikan URL jika data Anda berada di dalam folder /kosakata
+    const urlHapus = `https://kamus-bahas-kutai-default-rtdb.asia-southeast1.firebasedatabase.app/${id}.json`;
 
+    fetch(urlHapus, {
+      method: 'DELETE'
+    })
+    .then(res => {
+      if (!res.ok) throw new Error('Gagal menghapus di server');
+
+      // Hapus dari memori lokal & perbarui tampilan
+      delete dataKamusGlobal[id];
+      const total = Object.keys(dataKamusGlobal).length;
+      document.getElementById('total-kata-count').innerText = total.toLocaleString('id-ID');
+      cariKata(false);
+      alert("Kata berhasil dihapus!");
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Gagal menghapus kata. Pastikan Rules write di Firebase bernilai true.");
+    });
+  }
+}
     function mainkanSuara(urlFile, teksFallback) {
       if (urlFile) {
         const audio = new Audio(urlFile);
