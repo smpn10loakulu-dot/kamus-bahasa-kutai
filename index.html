@@ -465,18 +465,20 @@
     // ==========================================
     // 4. OPERASI DATABASE & TAMPILAN DATA
     // ==========================================
-    if(dbRef) {
-      dbRef.on('value', (snapshot) => {
-        const data = snapshot.val();
-        dataKamusGlobal = data || {};
-        
-        // Update Jumlah Kata
-        const total = Object.keys(dataKamusGlobal).length;
-        document.getElementById('total-kata-count').innerText = total.toLocaleString('id-ID');
-
-        cariKata(true);
-      });
-    }
+   // Ambil data via REST API (kebal blokir WebSocket & lebih cepat)
+fetch('https://kamus-bahas-kutai-default-rtdb.asia-southeast1.firebasedatabase.app/.json')
+  .then(res => res.json())
+  .then(data => {
+    dataKamusGlobal = data || {};
+    const total = Object.keys(dataKamusGlobal).length;
+    document.getElementById('total-kata-count').innerText = total.toLocaleString('id-ID');
+    cariKata(true);
+  })
+  .catch(err => {
+    console.error('Gagal mengambil data:', err);
+    document.getElementById('hasil-pencarian').innerHTML =
+      '<p style="grid-column:1/-1; text-align:center;">Gagal memuat data. Periksa koneksi internet Anda.</p>';
+  });
 
     function tampilkanData(dataObj) {
       const container = document.getElementById('hasil-pencarian');
